@@ -15,17 +15,55 @@ This tutorial assumes you have a decent understanding of Java. However, as long 
 
 You must also have some experience with the Forge API to understand the relevant Minecraft classes.
 
-## Getting started
+##Player data
+First, we will create player data.
 
-We will need to extend a few classes to begin:
-- `com.crowsofwar.data.PlayerData`
- - Holds the player data
- - Since this class is abstract, you will have to override a few necessary methods. Notably, saving and loading to NBT.
- - There is one instance of player data per player entity. Therefore, you can use fields to store the data.
-- `com.crowsofwar.data.WorldDataPlayers<? extends PlayerData>`
- - The world data which holds your player data.
- - This class actually is an implementation of `WorldData` with the ability to store player data.
- - This class is generic. The parameter should be your player data.
- - If you'd like, you can store more data in this class than world data by using fields.
+Create a class extending `com.crowsofwar.data.PlayerData`. This class will encapsulate all the data you need to store.
 
+There is an instance of this class for each player. So, you are safe to store the necessary data in fields. I recommend you create getters and setters instead of simply using public fields.
 
+**IMPORTANT:** You must call `super.saveChanges()` every time you need player data to be saved.
+
+[Example player data](https://github.com/CrowsOfWar/AvatarMod/blob/master/src/main/java/com/crowsofwar/avatar/common/data/AvatarPlayerData.java)
+
+## World data
+Now, we can create the world data.
+
+Create a new class extending `com.crowsofwar.data.WorldDataPlayers<? extends PlayerData>`. The generic parameter should be the type of your player data class.
+
+Example class declaration:  
+`public class AvatarWorldData extends WorldDataPlayers<AvatarPlayerData>`
+
+You will need to create a few constructors:
+- Constructor with no arguments (required by reflection)
+- Constructor with KEY argument (ignore the argument)
+
+For both constructors, call `super(String)`. The parameter should be your World Data Key.
+
+Let me explain- the world data key is the filename of your world data. I store it in a constant and use that to simplify things.
+
+So example constructors are:  
+`public static final String KEY = "MyWorldData"; // Will be stored in ".minecraft/saves/WORLD/data/MyWorldData.dat"
+public MyWorldData() {
+  super(KEY);
+}
+public MyWorldData(String passedKey) {
+  super(KEY); // Ignore passed parameter
+}`
+
+You should also implement any abstract methods. They are self-explanatory.
+
+For convenient world data access, I recommend you create a static method in your world data class:  
+`public static MyWorldData getDataFromWorld(World world) {
+	return WorldDataPlayers.getDataForWorld(MyWorldData.class, WORLD_DATA_KEY, world, false);
+}`
+
+The last argument is whether you want your world data to be separate for each dimension. So there would be a different world data for the Overworld, the Nether, the End, etc. (This feature is untested, send any issues to me)
+
+[Example world data class](https://github.com/CrowsOfWar/AvatarMod/blob/master/src/main/java/com/crowsofwar/avatar/common/data/AvatarWorldData.java)
+
+##Fetching the data
+WIP
+
+##Syncing between server/client
+WIP
