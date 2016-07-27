@@ -34,6 +34,8 @@ Create a new class extending `com.crowsofwar.data.WorldDataPlayers<? extends Pla
 Example class declaration:  
 `public class AvatarWorldData extends WorldDataPlayers<AvatarPlayerData>`
 
+**Implementing the class**
+
 You will need to create a few constructors:
 - Constructor with no arguments (required by reflection)
 - Constructor with KEY argument (ignore the argument)
@@ -43,22 +45,25 @@ For both constructors, call `super(String)`. The parameter should be your World 
 Let me explain- the world data key is the filename of your world data. I store it in a constant and use that to simplify things.
 
 So example constructors are:  
-`public static final String KEY = "MyWorldData"; // Will be stored in ".minecraft/saves/WORLD/data/MyWorldData.dat"
-public MyWorldData() {
-  super(KEY);
-}
-public MyWorldData(String passedKey) {
-  super(KEY); // Ignore passed parameter
+`public static final String KEY = "MyWorldData"; // Will be stored in ".minecraft/saves/WORLD/data/MyWorldData.dat"  
+public MyWorldData() {  
+  super(KEY);  
+}  
+  
+public MyWorldData(String passedKey) {  
+  super(KEY); // Ignore passed parameter  
 }`
 
 You should also implement any abstract methods. They are self-explanatory.
 
+**Fetching world data**
+
 For convenient world data access, I recommend you create a static method in your world data class:  
-`public static MyWorldData getDataFromWorld(World world) {
-	return WorldDataPlayers.getDataForWorld(MyWorldData.class, WORLD_DATA_KEY, world, false);
+`public static MyWorldData getDataFromWorld(World world) {  
+	return WorldDataPlayers.getDataForWorld(MyWorldData.class, WORLD_DATA_KEY, world, false);  
 }`
 
-The last argument is whether you want your world data to be separate for each dimension. So there would be a different world data for the Overworld, the Nether, the End, etc. (This feature is untested, send any issues to me)
+You can then call `MyWorldData.getDataFromWorld(world)` to get access to your world data if you need it.
 
 [Example world data class](https://github.com/CrowsOfWar/AvatarMod/blob/master/src/main/java/com/crowsofwar/avatar/common/data/AvatarWorldData.java)
 
