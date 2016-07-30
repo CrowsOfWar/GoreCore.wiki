@@ -20,9 +20,95 @@ First, we will create player data.
 
 Create a class extending `com.crowsofwar.data.PlayerData`. This class will encapsulate all the data you need to store.
 
-There is an instance of this class for each player. So, you are safe to store the necessary data in fields. I recommend you create getters and setters instead of simply using public fields.
+**Compiler errors**
 
-**IMPORTANT:** You must call `super.saveChanges()` every time you need player data to be saved.
+Upon extending the GoreCore class, you will recieve errors. You will need to implement a constructor and 2 abstract methods. 
+
+Constructor: Just pass the arguments along to super().  
+```java
+public MyPlayerData(GoreCoreDataSaver dataSaver, UUID playerID) {
+    super(dataSaver, playerID);
+}
+```  
+
+Abstract methods: These are very important. They are: `readPlayerDataFromNBT` and `writePlayerDataToNBT`.  
+In each method, you recieve a NBTTagCompound. You can then use the NBT to save and load different values to and from player data.
+
+**Actually storing data**
+
+There is an instance of this class for each player. So, you are safe to store the necessary data in fields:  
+```java
+private int gold;
+```
+
+You seriously should use getters and setters instead of public fields. It's just bad practice not to. And...
+
+IMPORTANT: To make sure your data gets saved, you NEED to call `super.saveChanges()`. Otherwise, the data will not be marked for saving and the data **MIGHT NOT BE SAVED**.
+
+So here is what the setter would look like:  
+```java
+public void setGold(int gold) {
+    this.gold = gold;
+    super.saveChanges(); // Mark the data so that it will get saved
+}
+```
+
+**NBT Crash Course** (skip if you already can use NBT)
+
+Right now, we have gold set up, but it's not saved to the actual file.
+
+To do so, you need to put code in methods `readPlayerDataFromNBT` and `writePlayerDataToNBT`. They are overriden from the superclass.
+
+You are passed a parameter which is an NBTTagCompound. It has many methods which you use to read/store data.
+
+The NBT compound works very much like a map. You can store data and retrieve it using a key. The key is a string, which specifies the name of the data. Here is an example of storing a couple values into a NBT:
+
+```
+KEY (String)   VALUE       TYPE OF VALUE
+Size           3.4         Double
+Name           "Joe"       String
+Coins          9           Integer
+```
+
+As you can see, the difference between the NBT and the map is that you can store many different data types in NBT (Strings, integers, floats...), but you can only store 1 data type in a map (specified using generics).
+
+You would use these methods for retrieving the values:
+```java
+double size = nbt.getDouble("Size"); // Method 'getDouble(String key)': Gets the mapping from that key as a double.
+String name = nbt.getString("Name"); // Method 'getString(String key)': Gets the mapping from that key as a String.
+int coins = nbt.getInteger("Coins"); // Method 'getInteger(String key)': Gets the mapping from that key as an int.
+```
+
+And then these to set the values:
+```java
+nbt.setDouble("Size", 3.4); // Set Size to 3.4
+nbt.setString("Name", "Joe"); // Set Name to "Joe"
+nbt.setInteger("Coins", 9); // Set Coins to 9
+```
+
+P.S. I recommend that you [download NBTExplorer](http://www.minecraftforum.net/forums/mapping-and-modding/minecraft-tools/1262665-nbtexplorer-nbt-editor-for-windows-and-mac) to be able to edit NBT files (.dat).
+
+**Using the NBT**
+
+Now that we know how to use the NBT to save/load values based on their respective keys, we can utilize this to add saving/loading.
+
+For `readPlayerDataFromNBT`:
+```java
+@Override
+public void readPlayerDataFromNBT(NBTTagCompound nbt) {
+    this.gold = nbt.getInteger("Gold");
+}
+```
+
+For `writePlayerDataToNBT`:  
+```java
+@Override
+public void writePlayerDataToNBT(NBTTagCompound nbt) {
+    nbt.setInteger("Gold", this.gold);
+}
+```
+
+Simple!
 
 [Example player data](https://github.com/CrowsOfWar/AvatarMod/blob/master/src/main/java/com/crowsofwar/avatar/common/data/AvatarPlayerData.java)
 
