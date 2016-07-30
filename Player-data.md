@@ -1,6 +1,6 @@
 # Player data
 
-**Note: This article only works for upcoming versions of GoreCore.**
+> This article only works for upcoming versions of GoreCore. It is also incomplete.
 
 GoreCore allows you to efficiently store player data. I've done my best to make this simple to use and implement.
 
