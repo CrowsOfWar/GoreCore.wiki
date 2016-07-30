@@ -118,7 +118,9 @@ Now, we can create the world data.
 Create a new class extending `com.crowsofwar.data.WorldDataPlayers<? extends PlayerData>`. The generic parameter should be the type of your player data class.
 
 Example class declaration:  
-`public class AvatarWorldData extends WorldDataPlayers<AvatarPlayerData>`
+```java
+public class AvatarWorldData extends WorldDataPlayers<AvatarPlayerData>
+```
 
 **Implementing the class**
 
@@ -128,28 +130,53 @@ You will need to create a few constructors:
 
 For both constructors, call `super(String)`. The parameter should be your World Data Key.
 
-Let me explain- the world data key is the filename of your world data. I store it in a constant and use that to simplify things.
+The world data key is essentially the filename the world data is stored in. Since the file should not change, I recommend you put the world data key in a constant.
 
-So example constructors are:  
-`public static final String KEY = "MyWorldData"; // Will be stored in ".minecraft/saves/WORLD/data/MyWorldData.dat"  
-public MyWorldData() {  
-  super(KEY);  
-}  
-  
+So here are our constructors:  
+```java
+/**
+ * Our world data key. <br />
+ * Will be stored in ".minecraft/saves/WORLD/data/MyWorldData.dat"
+ */
+public static final String KEY = "MyWorldData";
+
+// Empty constructor required due to reflection
+public MyWorldData() {
+  super(MyWorldData.KEY);
+}
+
 public MyWorldData(String passedKey) {  
-  super(KEY); // Ignore passed parameter  
-}`
+  super(MyWorldData.KEY); // Ignore passed parameter, just to be safe that it is stored in the correct file
+}
+```
 
-You should also implement any abstract methods. They are self-explanatory.
+**Saving data**
+
+Same drill as player data. Store any values in fields, and use getters and setters. Make sure you call `super.saveChanges()`.
+
+To save NBT, override `readFromNBT(NBTTagCompound nbt)` and `writeToNBT(NBTTagCompound nbt)`. However, **you must call the superclass's method**, or the player data list will not be saved.
+
+Example:
+
+```java
+@Override
+public void readFromNBT(NBTTagCompound nbt) {
+    super.readFromNBT(nbt); // Super important!!
+    // Call any nbt.get??? methods to load data from disk into your fields.
+}
+```
 
 **Fetching world data**
 
-For convenient world data access, I recommend you create a static method in your world data class:  
-`public static MyWorldData getDataFromWorld(World world) {  
-	return WorldDataPlayers.getDataForWorld(MyWorldData.class, WORLD_DATA_KEY, world, false);  
-}`
+To easily access your world data, I recommend that you create a static method to fetch world data.
 
-You can then call `MyWorldData.getDataFromWorld(world)` to get access to your world data if you need it.
+```java
+public static MyWorldData getDataFromWorld(World world) {  
+    return WorldDataPlayers.getDataForWorld(MyWorldData.class, WORLD_DATA_KEY, world, false);  
+}
+```
+
+You will then be able to obtain an instance of 
 
 [Example world data class](https://github.com/CrowsOfWar/AvatarMod/blob/master/src/main/java/com/crowsofwar/avatar/common/data/AvatarWorldData.java)
 
