@@ -55,7 +55,9 @@ Also, add the following code in the global context:
 sourceCompatibility = JavaVersion.VERSION_1_8
 targetCompatibility = JavaVersion.VERSION_1_8
 ```
-This ensures that it is compiled with Java 1.8. GoreCore uses Java 1.8. Don't worry, since Minecraft automatically installs a JRE for the user, you don't need to worry about people not having Java 1.8.
+This ensures that it is compiled with Java 8. You'll need this because - guess what - GoreCore uses Java 8.
+
+Don't worry, since Minecraft automatically installs a JRE for the player, you don't need to worry about your users not having Java 8. (If YOU don't have Java 8, I advise that you get with the game. Java 8 was released 2 years ago.)
 
 ## Finished!
 
